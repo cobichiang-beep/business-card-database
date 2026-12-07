@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f7f4" />
+    <title>名片資料庫</title>
+    <link rel="stylesheet" href="styles.css?v=13" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="主要導覽">
+        <a class="brand" href="#contactsView" aria-label="名片資料庫首頁">
+          <span class="brand-mark" aria-hidden="true">名</span>
+          <span><strong>名片資料庫</strong><small>客戶關係管理</small></span>
+        </a>
+        <nav class="nav-list">
+          <button class="nav-item active" data-view="contactsView" type="button"><span class="nav-icon" aria-hidden="true">▤</span>聯絡人</button>
+          <button class="nav-item" data-view="settingsView" type="button"><span class="nav-icon" aria-hidden="true">⚙</span>資料同步</button>
+        </nav>
+        <div class="sidebar-bottom">
+          <span class="mini-label">資料總覽</span>
+          <strong id="contactCount">0</strong>
+          <span>筆聯絡人</span>
+          <p id="syncSummary">資料保存在這台裝置</p>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">CONTACTS</p>
+            <h1 id="viewTitle">聯絡人</h1>
+          </div>
+          <div class="top-actions">
+            <button id="exportBtn" class="button secondary" type="button" title="匯出 CSV"><span aria-hidden="true">↓</span> 匯出</button>
+            <button id="clearAllBtn" class="button danger" type="button" title="清空資料庫"><span aria-hidden="true">×</span> 清空</button>
+            <button id="newContactBtn" class="button primary" type="button"><span aria-hidden="true">＋</span> 新增聯絡人</button>
+          </div>
+        </header>
+
+        <section id="contactsView" class="view active-view" aria-label="聯絡人資料庫">
+          <div class="summary-strip" aria-live="polite">
+            <div><span>全部聯絡人</span><strong id="totalCount">0</strong></div>
+            <div><span>目前顯示</span><strong id="visibleCount">0</strong></div>
+            <div><span>公司數</span><strong id="companyCount">0</strong></div>
+            <div><span>分類標籤</span><strong id="tagCount">0</strong></div>
+          </div>
+
+          <div class="database-toolbar">
+            <label class="search-box"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="搜尋姓名、公司、電話、Email、備註…" autocomplete="off" /><kbd>⌘ K</kbd></label>
+            <label class="filter-control"><span>公司</span><select id="companyFilter" aria-label="依公司篩選"><option value="">所有公司</option></select></label>
+            <label class="filter-control"><span>分類</span><select id="tagFilter" aria-label="依標籤篩選"><option value="">所有分類</option></select></label>
+            <label class="filter-control sort-control"><span>排序</span><select id="sortSelect" aria-label="排序"><option value="updatedDesc">最近更新</option><option value="nameAsc">姓名 A-Z</option><option value="companyAsc">公司 A-Z</option></select></label>
+          </div>
+
+          <div class="active-filters" id="activeFilters" aria-live="polite"></div>
+          <div class="table-scroll">
+            <table class="contacts-table">
+              <thead><tr><th>姓名 / 職稱</th><th>公司</th><th>聯絡方式</th><th>分類標籤</th><th>更新日期</th><th><span class="sr-only">操作</span></th></tr></thead>
+              <tbody id="contactsTableBody"></tbody>
+            </table>
+            <div id="emptyState" class="empty-state">
+              <span class="empty-icon" aria-hidden="true">▤</span>
+              <strong>還沒有聯絡人資料</strong>
+              <p>新增聯絡人，開始整理你的客戶名單。</p>
+              <button class="button primary" id="emptyAddBtn" type="button">＋ 新增聯絡人</button>
+            </div>
+          </div>
+          <footer class="table-footer"><span id="tableSummary">顯示 0 筆</span><button id="resetFiltersBtn" class="text-button" type="button">清除篩選</button></footer>
+        </section>
+
+        <section id="settingsView" class="view" aria-label="資料同步設定">
+          <section class="settings-panel">
+            <div class="settings-heading">
+              <div><p class="eyebrow">GOOGLE SHEETS</p><h2>資料同步</h2><p>連接 Google Sheet，讓多台裝置共用聯絡人資料。</p></div>
+              <span id="sheetStatus" class="status-pill">尚未連線</span>
+            </div>
+            <label class="endpoint-field">Apps Script 網址<input id="sheetEndpoint" type="url" placeholder="https://script.google.com/macros/s/.../exec" /></label>
+            <div class="settings-actions">
+              <button id="saveSheetConfigBtn" class="button primary" type="button">儲存網址</button>
+              <button id="pullSheetBtn" class="button secondary" type="button">從 Sheet 載入</button>
+              <button id="pushSheetBtn" class="button secondary" type="button">同步全部資料</button>
+            </div>
+            <p class="settings-note">同步會依聯絡人 ID 更新資料。首次連接後，可先載入 Sheet 現有名單，再繼續編輯。</p>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="contactDialog" class="contact-dialog">
+      <form id="contactForm" method="dialog">
+        <header class="dialog-header"><div><p class="eyebrow">CONTACT DETAILS</p><h2 id="dialogTitle">新增聯絡人</h2></div><button id="closeDialogBtn" class="icon-button" type="button" aria-label="關閉">×</button></header>
+        <input type="hidden" id="contactId" />
+        <div class="form-grid">
+          <label>姓名<input id="name" autocomplete="name" /></label>
+          <label>職稱<input id="title" autocomplete="organization-title" /></label>
+          <label>公司<input id="company" autocomplete="organization" /></label>
+          <label>電話<input id="phone" autocomplete="tel" /></label>
+          <label>Email<input id="email" type="email" autocomplete="email" /></label>
+          <label>網站<input id="website" autocomplete="url" /></label>
+          <label class="wide">地址<input id="address" autocomplete="street-address" /></label>
+          <label class="wide">分類標籤<input id="tags" placeholder="例如：潛在客戶、台北、展會（以逗號分隔）" /></label>
+          <label class="wide">備註<textarea id="notes" rows="4"></textarea></label>
+          <details class="wide extra-fields"><summary>其他資料</summary><label>原始辨識文字<textarea id="rawText" rows="4"></textarea></label></details>
+        </div>
+        <footer class="dialog-actions"><button id="cancelDialogBtn" class="button secondary" type="button">取消</button><button id="saveBtn" class="button primary" type="submit">儲存聯絡人</button></footer>
+        <p id="formMessage" class="form-message" aria-live="polite"></p>
+      </form>
+    </dialog>
+
+    <script src="app.js?v=13"></script>
+  </body>
+</html>
